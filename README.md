@@ -26,7 +26,7 @@ python utils/import_u4.py <U4_整理.xlsx>
 - 原表第 293 页「碗」没有填正体字，`glyph` 用 `？` 占位（同 `u3`）。
 - `pronunciation` 是四省区读音的合录, 不是单个音节, 所以 `SOURCE_META` 标 `"phonetic": "comparative"`:
   不做发音相似度比较（`_char_ipa()` 返回空, 发音建议里也不会混进 `u4` 的字）。
-- 原表目录里的 37 个部首字形（码位 `U+F6400`–`U+F6424`，原表没有笔画数）保存在
+- 原表目录里的 37 个部首字形（合并字体 `U+F7F00`–`U+F7F24`，原 YiHeadwords-U4 的 `U+F6400`–`U+F6424`；原表没有笔画数）保存在
   `rs/u4_original.tsv`；`rs/u4.tsv` 现在和其他来源一样按 `u0` 的部首体系标注（见下方「部首」）。
 
 ### 部首
@@ -36,8 +36,8 @@ python utils/import_u4.py <U4_整理.xlsx>
 同图或几乎同形的直接继承，其余由人工智能对照 `u0` 例字看图判定，**尚未逐字人工复核**，
 笔画数尤其需要核对。
 
-例外：`q1.tsv` 按原书《正体字部首检字表》标注（2026-11-26 复核）。原书 56 部，部首字用 yi.ttf 里
-按原书部首目录顺序造的 `U+C1B0`–`U+C20B`（括号里的变体归入主形）；在检字表里两个部首下都收的字，
+例外：`q1.tsv` 按原书《正体字部首检字表》标注（2026-11-26 复核）。原书 56 部，部首字按原书部首目录顺序编码，
+在合并字体里是 `U+FBF00`–`U+FBF5B`（原 yi.ttf 的 `U+C1B0`–`U+C20B`；括号里的变体归入主形）；在检字表里两个部首下都收的字，
 两个部首都标（逗号分隔）。原书笔画“连部首笔画一起数算”，`other_stroke` = 全字笔画 − 部首笔画
 （目录里一画部首减 1，二画减 2，依此类推）；检字表是确数笔画组的照录，范围组（如“二至三画”）
 和未分组的逐字数过。原书《正体字难检字表》里的字（书上不给部首）和两张表都没找到的字暂保留旧标注。
@@ -110,30 +110,44 @@ python utils/merge_d1d6.py <D1-D6_彝汉字典_整理.xlsx>
 - `src_ref` 为 `{来源}-{页码:03d}{页内序号:02d}`，页内序号按书中阅读顺序逐页累加——整理表里
   原表漏收、后来补入的字头没有条号，靠这个序号接在原位（旧版 d3/d4 的条号也按同一规则对得上）。
 - 第 5 列 `note` 保留整理表的「备注」。整理表的「原书截图」列没有导入。
-- 这批字头的码位（`U+E000`、`U+F0000`、`U+F1000`、`U+F3000` 等）和 `font/yi.ttf` 里已有的字**冲突**
-  （同一码位是另一个字），所以单独用 [`font/YiHeadwords-D1D6.otf`](font/YiHeadwords-D1D6.otf) 渲染：
-  `SOURCE_META` 里给这些来源标 `"font": "yihead"`，前端 `glyphFont()`（[`src/frontend/js/ui.js`](src/frontend/js/ui.js)）
-  据此只在该来源的字形上改用 `YiFontHead`，不进通用字体栈。
+- 字头码位按合并字体换算过（见下方「字体」），整理表 XLSX 里还是原字体 YiHeadwords-D1D6 的码位，
+  脚本经 [`utils/unified_cp.py`](utils/unified_cp.py) 自动换成新码位。
 
-#### 字体的区分与使用范围
+#### 字体
 
-| 字体 | `SOURCE_META` 的 `font` | 用在哪些来源 | 怎么选中的 |
+网站所有来源的字头和部首都用一个合并字体 [`font/UnifiedYiHeadwords.woff2`](font/UnifiedYiHeadwords.woff2)
+（family `UnifiedYi`，2026-12 起）。它由原来的五套字体（yi.ttf、tyht.ttf、tyht-extra.ttf、YiHeadwords-D1D6.otf、
+YiHeadwords-U4.otf）加《彝文字释》字头字体 YiwenZishiPUA 合成：每个来源的字形放在自己的一段 SPUA 码位，
+不再有不同来源同码位撞字的问题，前端也不用再按来源切字体（`glyphFont()` 统一返回 `'UnifiedYi'`，
+后端 `SOURCE_META` 不再标 `font`，接口里的 `font` 字段一律是 `"unified"`）。
+
+| 来源 | 码位段 | 部首 | 原字体 |
 | --- | --- | --- | --- |
-| `font/yi.ttf` | `yi` | u0–u2、q0–q3、d0、d7、d8 | 通用字体栈的第一位 |
-| `font/tyht.ttf` + `tyht-extra.ttf` | `yi` | 同上，仅当 `yi.ttf` 缺字时逐字回退 | 同一个栈的后两位，由浏览器按字符回退 |
-| `font/tyht.ttf` + `tyht-extra.ttf`（「通用彝文黑体」） | `tyht` | u3 | `glyphFont()` 指定，顺序为 tyht → tyht-extra → yi.ttf |
-| `font/YiHeadwords-D1D6.otf` | `yihead` | d1–d6 | `glyphFont()` 给这些字形单独指定 |
-| `font/YiHeadwords-U4.otf` | `yiheadu4` | u4 | 同上，`glyphFont()` 指定 |
+| u0 | `U+F0000`–`F1FFF` | u0 体系 75 部（`rs_order.yaml`）在 `U+F1F00` 起 | yi.ttf |
+| u1 | `U+F2000`–`F2FFF` | | yi.ttf |
+| u2 | `U+F3000`–`F4FFF` | | yi.ttf |
+| u3 | `U+F5000`–`F6FFF` | | tyht.ttf → tyht-extra.ttf → yi.ttf（逐字取第一个有的） |
+| u4 | `U+F7000`–`F7FFF` | 原表 37 部在 `U+F7F00` 起（`rs/u4_original.tsv`） | YiHeadwords-U4.otf |
+| q0 | `U+FA000`–`FAFFF` | | yi.ttf |
+| q1 | `U+FB000`–`FBFFF` | 贵州本 56 部（含变体 92 个码位）在 `U+FBF00` 起 | yi.ttf |
+| q2 | `U+FC000`–`FCFFF` | | YiwenZishiPUA（原来误用 yi.ttf，显示的是别的字） |
+| q3 | `U+FD000`–`FDFFF` | | 同上 |
+| d0 | `U+100000`–`100FFF` | | yi.ttf |
+| d1–d2 | `U+101000`、`U+102000` 起 | | YiHeadwords-D1D6.otf |
+| d3 | `U+103000`–`106FFF` | | 同上 |
+| d4–d6 | `U+107000`、`U+108000`、`U+109000` 起 | | 同上 |
+| d7、d8 | `U+10A000`、`U+10B000` 起 | | yi.ttf |
 
-- `u3` 的码位是按 `tyht.ttf` 编排的，其中约 3450 个在 `yi.ttf` 里是别的字，放进通用栈会被
-  `yi.ttf` 抢先画错，所以单独标 `font: "tyht"`；`tyht` 两套都没有的 19 个字才回退到 `yi.ttf`。
-- 只有 `yihead` / `yiheadu4` / `tyht` / `yi` 这一层是「按来源」显式区分的；`yi.ttf` 与 `tyht*.ttf` 之间是逐字回退，
-  前端拿不到「这个字最终由哪个文件渲染」，所以来源卡片上统一标成 `yi.ttf (+tyht)`。
-- 所有会画字形的界面都走 `glyphFont()`：浏览表、字符详情、相似建议、对齐取字/当前组/关联组、
-  分组表、录入表；部首标注页按来源整页设置 `--glyph-font`（`/api/radical-data/{source}` 返回 `font`），
-  但右边的部首列表来自全局 `rs/rs_order.yaml`，始终用通用字体栈。
-- 来源卡片和字符详情会显示「Font: …」，方便核对某个来源用的是哪套字体。
-  改完 `style.css` / `ui.js` 后要强制刷新，否则浏览器会用缓存的旧样式或脚本。
+- 段内按 `book/*.tsv` 的行序给每个不同的原字形一个码位；`F8000`–`F9FFF`、`FE000`–`FFFFD`、`10C000` 以后留给新来源。
+- `u3` 有 19 个字通用彝文黑体两套都没有，原来靠浏览器回退到 yi.ttf；合并时这 19 个字直接取 yi.ttf 的字形，
+  和其他 u3 字一样放在 u3 段里，不再依赖回退。tyht-extra.ttf 的 2 个字同样并入 u3 段。
+- 每个来源统一做一次等比缩放和平移，把字形高度中位数对到 0.78 em、中心对到 0.38 em，字形不变形；字宽一律 1 em。
+- 新旧码位对照在 [`map/unified_cp.tsv`](map/unified_cp.tsv)（新码位、来源、类型、原字体、原码位）。
+  导入脚本（`import_xlsx.py`、`merge_d1d6.py`、`import_u4.py`）读整理表 XLSX 的原码位，经
+  [`utils/unified_cp.py`](utils/unified_cp.py) 换成新码位后写入；新收的字不在表里时会报错，需先重建合并字体。
+- 合并字体的生成脚本、OTF 版和使用说明不在仓库里，在本机 `杂项/统一彝文字头字体/`。
+- `q0` 读音里原有 9 处 U+F0F5（PDF 文字层把盘县③点的元音 ɪ 抽成了私用码位），已改成 ɪ（U+026A）。
+- 改完 `style.css` / `ui.js` 后要强制刷新，否则浏览器会用缓存的旧样式或脚本。
 
 ### 对齐与联系
 

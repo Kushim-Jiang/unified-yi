@@ -24,6 +24,8 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from unified_cp import to_unified
+
 SHEETS = ["D1", "D2", "D3", "D4", "D5", "D6"]
 HEADER = ["no", "cp_hex", "glyph", "page", "no", "srcref", "代表音", "含义", "备注", "原书截图"]
 OUT_HEADER = ["glyph_unified", "src_ref", "pronunciation", "meaning", "note"]
@@ -70,7 +72,7 @@ def build_entries(rows: list[list[str]], prefix: str) -> list[list[str]]:
             page_no = int(page)
             page_seq[page_no] = page_seq.get(page_no, 0) + 1
             srcref = f"{prefix}-{page_no:03d}{page_seq[page_no]:02d}"
-        entries.append([glyph, srcref, row[6], row[7], row[8]])
+        entries.append([to_unified(srcref.split("-")[0].lower(), glyph), srcref, row[6], row[7], row[8]])
     return entries
 
 

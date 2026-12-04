@@ -17,6 +17,8 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
+from unified_cp import to_unified
+
 PLACEHOLDER_GLYPH = "\uff1f"  # 字典未印字头时占位
 
 HEADER = ["no", "cp_hex", "glyph", "page", "no", "srcref", "代表音", "含义", "备注", "原书截图"]
@@ -71,7 +73,7 @@ def convert(xlsx: Path, sheet: str, prefix: str, ipa_only: bool = False) -> list
         pronunciation = cell(row, 6)
         if ipa_only:
             pronunciation = strip_parenthetical(pronunciation)
-        out.append([glyph or PLACEHOLDER_GLYPH, srcref, pronunciation, cell(row, 7), cell(row, 8)])
+        out.append([to_unified(srcref.split("-")[0].lower(), glyph or PLACEHOLDER_GLYPH), srcref, pronunciation, cell(row, 7), cell(row, 8)])
     wb.close()
     if skipped:
         print(f"[skip] {len(skipped)} non-entry row(s): {skipped}")

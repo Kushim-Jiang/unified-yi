@@ -1,39 +1,10 @@
 /* ─── Unified Yi Character Manager ─── */
 
+/* 合并字体 UnifiedYiHeadwords：u0–u4、q0–q3、d0–d8 全部来源的字头和部首，每个来源一段 SPUA 码位
+   （U+F0000 起、U+100000 起），见 README「字体」。由 杂项/统一彝文字头字体/build.py 生成。 */
 @font-face {
-  font-family: "YiFont";
-  src: url("/font/yi.ttf") format("truetype");
-}
-
-/* tyht.ttf 是「通用彝文黑体」。在通用字体栈里它是 yi.ttf 缺字时的逐字回退；
-   U3《通用规范彝文常用字字典》的码位就是按它编排的，所以 u3 单独用
-   'YiFontAlt','YiFontAltExtra','YiFont' 这个顺序（见 ui.js glyphFont），
-   否则约 3450 个字会被 yi.ttf 抢先画成别的字。tyht-extra.ttf 是另外 2 个字的子集。 */
-@font-face {
-  font-family: "YiFontAlt";
-  src: url("/font/tyht.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "YiFontAltExtra";
-  src: url("/font/tyht-extra.ttf") format("truetype");
-}
-
-/* 《彝汉字典》D1–D6 整理包的字头字体。这批码位（U+E000、U+F0000 等）在 yi.ttf
-   里是别的字，所以不能进通用字体栈，只在 d1–d6 来源的字形上单独指定
-   （见 ui.js glyphFont）。 */
-@font-face {
-  font-family: "YiFontHead";
-  src: url("/font/YiHeadwords-D1D6.otf") format("opentype");
-  font-display: swap;
-}
-
-/* U4《论滇川黔桂彝族文字》第六章对比表的正体字和部首。码位 U+F6000–U+F6424
-   同样在 yi.ttf 里是别的字，所以也是单独一套，只在 u4 来源上指定
-   （见 ui.js glyphFont）。 */
-@font-face {
-  font-family: "YiFontHeadU4";
-  src: url("/font/YiHeadwords-U4.otf") format("opentype");
+  font-family: "UnifiedYi";
+  src: url("/font/UnifiedYiHeadwords.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -110,7 +81,7 @@ textarea {
 body {
   /* 释义/备注里会夹带彝文字符，把彝文字体放在字体栈末尾做兜底 */
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans SC", sans-serif,
-    "YiFont", "YiFontAlt", "YiFontAltExtra";
+    "UnifiedYi";
   font-size: var(--font-size);
   color: var(--text);
   background: var(--bg);
@@ -136,7 +107,7 @@ body {
   flex-shrink: 0;
 }
 .header h1 .yi-demo {
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  font-family: "UnifiedYi";
   margin-left: 8px;
   font-size: 22px;
 }
@@ -349,7 +320,7 @@ body {
   background: var(--aligned-bg);
 }
 .char-table .glyph-cell {
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  font-family: "UnifiedYi";
   font-size: 28px;
   text-align: center;
   line-height: 1.2;
@@ -413,7 +384,7 @@ body {
   justify-content: space-between;
 }
 .align-panel .glyph-display {
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  font-family: "UnifiedYi";
   font-size: 64px;
   text-align: center;
   padding: 20px;
@@ -539,7 +510,7 @@ html,
   background: var(--accent-bg);
 }
 .suggestion-item .sugg-glyph {
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  font-family: "UnifiedYi";
   font-size: 32px;
   min-width: 48px;
   text-align: center;
@@ -591,7 +562,7 @@ html,
   margin-bottom: 8px;
 }
 .align-link-item .link-glyph {
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  font-family: "UnifiedYi";
   font-size: 24px;
 }
 .align-link-item .link-arrow {
@@ -759,8 +730,8 @@ table.groups-table thead > tr > th {
   vertical-align: top;
 }
 .groups-table .group-glyph {
-  /* 不要加 !important：字形要用行内 glyphFont() 指定的来源字体（d1–d6 是 YiFontHead） */
-  font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+  /* 不要加 !important：字形要用行内 glyphFont() 指定的字体 */
+  font-family: "UnifiedYi";
   font-size: 30px;
   line-height: 1.2;
   text-align: center;

@@ -44,7 +44,7 @@
         }
 
         .rs-card .glyph {
-            font-family: var(--glyph-font, "YiFont", "YiFontAlt", "YiFontAltExtra");
+            font-family: var(--glyph-font, "UnifiedYi");
             font-size: 28px;
             line-height: 1.2;
             display: block;
@@ -58,9 +58,8 @@
 
         .rs-card .radical-badge {
             display: inline-block;
-            /* 部首来自全局 rs_order.yaml（u0 体系，码位在 yi.ttf 里），不能跟着来源字体走，
-               否则 d1–d6 / u4 的专用字体里没有这些码位，会回退成系统里的谚文字 */
-            font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+            /* 部首来自全局 rs_order.yaml（u0 体系 75 部，合并字体 u0 段末 U+F1F00 起） */
+            font-family: "UnifiedYi";
             font-size: 16px;
             background: var(--accent-bg);
             border: 1px solid var(--border);
@@ -154,7 +153,7 @@
 
         .rs-palette-item {
             /* 部首列表来自全局 rs_order.yaml（u0 码位），与当前来源字体无关 */
-            font-family: "YiFont", "YiFontAlt", "YiFontAltExtra";
+            font-family: "UnifiedYi";
             font-size: 20px;
             text-align: center;
             padding: 6px 2px;
@@ -187,7 +186,7 @@
         }
 
         .rs-detail .sel-glyph {
-            font-family: var(--glyph-font, "YiFont", "YiFontAlt", "YiFontAltExtra");
+            font-family: var(--glyph-font, "UnifiedYi");
             font-size: 36px;
             display: block;
         }
@@ -259,7 +258,7 @@
 <body>
 
     <header class="header">
-        <h1>Unified Yi <span class="yi-demo">ꆈꌠ</span></h1>
+        <h1>Unified Yi <span class="yi-demo">󵘢󵱹</span></h1>
         <div class="header-center">
             <nav>
                 <a href="/">📚 Browse</a>

@@ -13,10 +13,10 @@
   （整理表里空行已略去，不能直接用 `no` 列）。
 - 四省区读音合成一列，写作「滇 … ｜ 川 … ｜ 黔 … ｜ 桂 …」，某省区没有记录就
   不写该段。段内保持原表的「／」「；」分组。
-- 部首原表只给字形（码位 U+F6400–U+F6424，属 YiHeadwords-U4 字体），没有笔画
+- 部首原表只给字形（整理表里是 YiHeadwords-U4 的 U+F6400–U+F6424，写入时换成合并字体的 U+F7F00 起），没有笔画
   数，所以 rs/u4.tsv 的 other_stroke 留空。
-- 正体字是 PUA 码位（U+F6000 起），与 yi.ttf 里的字冲突，只能用
-  YiHeadwords-U4 字体渲染（SOURCE_META 的 font="yiheadu4"）。
+- 正体字在整理表里是 YiHeadwords-U4 的码位（U+F6000 起），经 utils/unified_cp.py 换成合并字体的
+  u4 段（U+F7000 起）。
 
 用法：
     python utils/import_u4.py <整理表.xlsx>               # 写入 book/ 和 rs/
@@ -28,6 +28,8 @@ import re
 from pathlib import Path
 
 from openpyxl import load_workbook
+
+from unified_cp import to_unified
 
 SHEET = "U4"
 REGIONS = ["滇", "川", "黔", "桂"]
@@ -84,10 +86,10 @@ def build_entries(rows: list[list[str]], prefix: str) -> tuple[list[list[str]], 
         page_no = int(page)
         page_seq[page_no] = page_seq.get(page_no, 0) + 1
         srcref = f"{prefix}-{page_no:03d}{page_seq[page_no]:02d}"
-        glyph = glyph or PLACEHOLDER_GLYPH
+        glyph = to_unified("u4", glyph or PLACEHOLDER_GLYPH)
         entries.append([glyph, srcref, join_readings(row), row[7], row[12]])
         if glyph != PLACEHOLDER_GLYPH:
-            rs_entries.append([glyph, row[6], ""])
+            rs_entries.append([glyph, "".join(to_unified("u4", c, "部首") for c in (row[6] or "")), ""])
     return entries, rs_entries
 
 

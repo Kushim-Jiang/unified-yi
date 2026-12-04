@@ -165,7 +165,7 @@ class RadicalApp {
       this.allData = rsRes.data || [];
       this.radicalList = orderRes.radicals || rsRes.radicals || [];
       this.sourceRadicals = rsRes.source_radicals || [];
-      this.sourceFont = rsRes.font || "yi";
+      this.sourceFont = rsRes.font || "unified";
       document.documentElement.style.setProperty("--glyph-font", glyphFont(this.sourceFont));
 
       this._renderGrid();
@@ -258,7 +258,7 @@ class RadicalApp {
 
   /** 部首用哪套字体：来源自带的部首（source_radicals）用来源字体，全局 u0 部首一律用通用字体栈。 */
   _radFont(rad) {
-    return (this.sourceRadicals || []).includes(rad) ? glyphFont(this.sourceFont) : glyphFont("yi");
+    return (this.sourceRadicals || []).includes(rad) ? glyphFont(this.sourceFont) : glyphFont("unified");
   }
 
   _radStyle(rad) {
