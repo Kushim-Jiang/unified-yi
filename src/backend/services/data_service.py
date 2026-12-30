@@ -41,7 +41,7 @@ class DataLoader:
         "d5": {"name": "古彝文常用字典 (2014)", "region": "云南", "year": 2014, "group": "yunnan"},
         "d6": {"name": "简明彝汉字典 禄劝版 (2014)", "region": "云南", "year": 2014, "group": "yunnan"},
         "d7": {"name": "云南规范彝文字汇本 (1991+)", "region": "云南", "year": 1991, "group": "yunnan"},
-        "d8": {"name": "云南省十四种民族文字方案集合", "region": "云南", "year": None, "group": "yunnan"},
+        "d8": {"name": "云南规范彝文字符集及常用词汇 (2021)", "region": "云南", "year": 2021, "group": "yunnan"},
         "u2": {"name": "通用彝文规范方案试行通知 (2011)", "region": "通用", "year": 2011, "group": "unified"},
         "u3": {"name": "通用规范彝文常用字字典", "region": "通用", "year": None, "group": "unified", "phonetic": "yi_pinyin"},
         "u4": {"name": "论滇川黔桂彝族文字 第六章对比表 (1988)", "region": "通用", "year": 1988, "group": "unified", "phonetic": "comparative"},
